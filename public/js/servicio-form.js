@@ -76,10 +76,14 @@
     }
     firmaInput.value = window.signaturePad.toDataURL('image/png');
     isSubmitting = true;
+    e.preventDefault();
     if (submitBtn) {
       submitBtn.disabled = true;
       submitBtn.classList.add('opacity-75', 'cursor-wait');
       submitBtn.innerHTML = '<i class="bi bi-arrow-repeat animate-spin"></i> Guardando servicio...';
+    }
+    if (navigator.onLine) {
+      requestAnimationFrame(() => window.setTimeout(() => form.submit(), 80));
     }
   });
 })();
