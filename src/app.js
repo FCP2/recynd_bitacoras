@@ -1,5 +1,6 @@
 require('dotenv').config();
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const helmet = require('helmet');
 const compression = require('compression');
@@ -9,7 +10,13 @@ const routes = require('./routes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const projectRoot = process.env.NETLIFY ? process.cwd() : path.join(__dirname, '..');
+const projectRootCandidates = [
+  path.join(__dirname, '..'),
+  path.join(__dirname, '../..'),
+  process.cwd(),
+  path.resolve(process.cwd(), '..'),
+];
+const projectRoot = projectRootCandidates.find((root) => fs.existsSync(path.join(root, 'views'))) || path.join(__dirname, '..');
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(projectRoot, 'views'));
