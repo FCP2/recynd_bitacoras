@@ -5,6 +5,8 @@
   const firmaInput = document.getElementById('firma_data_url');
   const clearBtn = document.getElementById('clear-signature');
   const form = document.getElementById('service-form');
+  const submitBtn = document.getElementById('submit-service');
+  let isSubmitting = false;
   const catalogKey = 'recyind-catalogo-plantas-v1';
   const saveCatalog = (items) => {
     if (items?.length) localStorage.setItem(catalogKey, JSON.stringify(items));
@@ -56,6 +58,10 @@
   });
 
   form?.addEventListener('submit', (e) => {
+    if (isSubmitting) {
+      e.preventDefault();
+      return;
+    }
     if (!window.signaturePad || window.signaturePad.isEmpty()) {
       e.preventDefault();
       Swal.fire({
@@ -69,5 +75,11 @@
       return;
     }
     firmaInput.value = window.signaturePad.toDataURL('image/png');
+    isSubmitting = true;
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-75', 'cursor-wait');
+      submitBtn.innerHTML = '<i class="bi bi-arrow-repeat animate-spin"></i> Guardando servicio...';
+    }
   });
 })();

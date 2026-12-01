@@ -233,7 +233,11 @@ router.get('/servicios', async (req, res, next) => {
 router.get('/servicios/:id', async (req, res, next) => {
   try {
     const servicioQ = await pool.query(`
-      SELECT s.*, e.nombre AS empresa, p.nombre AS planta
+      SELECT s.*, e.nombre AS empresa, p.nombre AS planta,
+             CASE WHEN s.firma_data IS NOT NULL
+               THEN 'data:' || COALESCE(s.firma_mime_type, 'image/png') || ';base64,' || encode(s.firma_data, 'base64')
+               ELSE s.firma_data_url
+             END AS firma_src
       FROM servicios s
       JOIN empresas e ON e.id=s.empresa_id
       LEFT JOIN plantas p ON p.id=s.planta_id
