@@ -4,7 +4,11 @@
 
 [functions]
   node_bundler = "esbuild"
+  external_node_modules = ["express", "ejs", "cookie-session", "serverless-http", "pg"]
   included_files = ["views/**", "public/**", "src/**"]
+
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "NODE_ENV,user_estandar"
 
 [[redirects]]
   from = "/*"

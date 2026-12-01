@@ -21,7 +21,7 @@ Edita `.env` y coloca tu External Database URL:
 DATABASE_URL=postgresql://...
 usuario_Admin=admin
 token_admin=coloca-un-token-seguro
-user_estandar=operador
+user_estandar=usuario_captura_recyind
 token_estandar=coloca-un-token-seguro
 ```
 Si tu proveedor exige SSL, conserva `?sslmode=require` al final de la URL.
