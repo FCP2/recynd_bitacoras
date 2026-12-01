@@ -1,0 +1,26 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="max-w-6xl mx-auto p-4 md:p-6">
+  <div class="mb-5"><h1 class="text-2xl font-extrabold text-[#0b3b73]">Historial de servicios</h1></div>
+  <form class="card p-4 grid md:grid-cols-5 gap-3 mb-5" method="get">
+    <select class="input-base" name="empresa"><option value="">Todas las empresas</option><% empresas.forEach(e => { %><option value="<%= e.id %>" <%= filtros.empresa == e.id ? 'selected' : '' %>><%= e.nombre %></option><% }) %></select>
+    <select class="input-base" name="tipo"><option value="">Todos los tipos</option><option value="organica" <%= filtros.tipo==='organica'?'selected':'' %>>Orgánica</option><option value="inorganica" <%= filtros.tipo==='inorganica'?'selected':'' %>>Inorgánica</option></select>
+    <input class="input-base" type="date" name="desde" value="<%= filtros.desde || '' %>">
+    <input class="input-base" type="date" name="hasta" value="<%= filtros.hasta || '' %>">
+    <button class="btn-primary rounded-xl font-bold"><i class="bi bi-funnel"></i> Filtrar</button>
+  </form>
+  <div class="card overflow-hidden divide-y">
+    <% if (!servicios.length) { %><div class="p-8 text-center text-slate-500">No se encontraron servicios.</div><% } %>
+    <% servicios.forEach(s => { %>
+      <a class="block p-4 hover:bg-slate-50" href="/servicios/<%= s.id %>">
+        <div class="flex justify-between gap-4">
+          <div><div class="font-bold text-[#0b3b73]"><%= s.folio %> · <%= s.empresa %></div><div class="text-sm"><%= s.cantidad_descripcion %></div><div class="text-xs text-slate-400 mt-1"><%= formatDate(s.fecha_servicio) %> · <%= s.operador_nombre %></div></div>
+          <span class="self-start text-xs px-2.5 py-1 rounded-full font-bold <%= s.tipo_servicio==='organica'?'bg-green-100 text-green-700':'bg-sky-100 text-sky-700' %>"><%= s.tipo_servicio==='organica'?'Orgánica':'Inorgánica' %></span>
+        </div>
+      </a>
+    <% }) %>
+  </div>
+</main>
+<%- include('partials/footer') %>
+
+

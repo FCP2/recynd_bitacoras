@@ -1,0 +1,27 @@
+{
+  "name": "recyind-bitacora-v1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Bitácora digital de recolecciones RECYIND",
+  "main": "src/app.js",
+  "scripts": {
+    "dev": "nodemon src/app.js",
+    "start": "node src/app.js",
+    "db:init": "node scripts/init-db.js"
+  },
+  "dependencies": {
+    "compression": "^1.7.4",
+    "cookie-session": "^2.1.1",
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^4.21.1",
+    "helmet": "^8.0.0",
+    "method-override": "^3.0.0",
+    "pg": "^8.13.1",
+    "serverless-http": "^4.0.0",
+    "uuid": "^11.0.3"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.7"
+  }
+}

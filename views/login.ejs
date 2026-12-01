@@ -1,0 +1,20 @@
+<%- include('partials/head') %>
+<main class="min-h-screen flex items-center justify-center p-4">
+  <section class="card w-full max-w-md p-6 md:p-8">
+    <div class="text-center mb-6">
+      <img src="/assets/reyind_logo_final.png?v=2" alt="RECYIND" class="mx-auto h-32 w-auto object-contain">
+      <h1 class="text-2xl font-extrabold text-[#0b3b73] mt-1">Bitácora de recolecciones</h1>
+      <p class="text-slate-500 mt-2">Ingresa tus credenciales para continuar.</p>
+    </div>
+    <% if (error) { %><div class="mb-4 rounded-xl bg-red-50 text-red-700 p-3 text-sm font-semibold"><i class="bi bi-exclamation-circle"></i> <%= error %></div><% } %>
+    <form method="post" action="/login" class="space-y-4">
+      <input type="hidden" name="returnTo" value="<%= returnTo || '' %>">
+      <label class="block"><span class="font-semibold">Usuario</span><input class="input-base mt-1" type="text" name="user" autocomplete="username" required autofocus></label>
+      <label class="block"><span class="font-semibold">Token</span><input class="input-base mt-1" type="password" name="token" autocomplete="current-password" required></label>
+      <button class="w-full btn-primary rounded-xl py-3 font-bold" type="submit"><i class="bi bi-box-arrow-in-right"></i> Ingresar</button>
+    </form>
+  </section>
+</main>
+<%- include('partials/footer') %>
+
+

@@ -1,0 +1,123 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="max-w-6xl mx-auto p-4 md:p-6 space-y-5">
+  <div><p class="text-sm font-semibold text-[#2fa36b] uppercase tracking-widest">Administración</p><h1 class="text-2xl font-extrabold text-[#0b3b73]">Configuración del negocio</h1><p class="text-slate-600 mt-1">Agrega empresas y plantas para que estén disponibles al registrar servicios.</p></div>
+  <% if (mensaje) { %><div class="rounded-xl bg-green-100 text-green-800 p-4 font-semibold"><i class="bi bi-check-circle-fill"></i> <%= mensaje %></div><% } %>
+  <% if (error) { %><div class="rounded-xl bg-red-50 text-red-700 p-4 font-semibold"><i class="bi bi-exclamation-circle"></i> <%= error %></div><% } %>
+  <section class="grid md:grid-cols-2 gap-5">
+    <form method="post" action="/admin/empresas" class="card p-5 space-y-4">
+      <h2 class="font-bold text-lg text-[#0b3b73]"><i class="bi bi-building"></i> Agregar empresa</h2>
+      <label class="block"><span class="font-semibold">Nombre *</span><input class="input-base mt-1" name="nombre" required maxlength="150"></label>
+      <label class="block"><span class="font-semibold">RFC</span><input class="input-base mt-1" name="rfc" maxlength="20"></label>
+      <button class="btn-primary rounded-xl px-4 py-3 font-bold" type="submit">Guardar empresa</button>
+    </form>
+    <form method="post" action="/admin/plantas" class="card p-5 space-y-4">
+      <h2 class="font-bold text-lg text-[#0b3b73]"><i class="bi bi-geo-alt"></i> Agregar planta / ubicación</h2>
+      <label class="block"><span class="font-semibold">Empresa *</span><select class="input-base mt-1" name="empresa_id" required><option value="">Selecciona</option><% empresas.forEach(e => { %><option value="<%= e.id %>"><%= e.nombre %></option><% }) %></select></label>
+      <label class="block"><span class="font-semibold">Nombre *</span><input class="input-base mt-1" name="nombre" required maxlength="150"></label>
+      <label class="block"><span class="font-semibold">Dirección</span><input class="input-base mt-1" name="direccion"></label>
+      <button class="btn-green rounded-xl px-4 py-3 font-bold" type="submit">Guardar planta</button>
+    </form>
+  </section>
+  <section class="card overflow-hidden">
+    <div class="p-5 border-b"><h2 class="font-bold text-lg text-[#0b3b73]">Empresas y plantas registradas</h2></div>
+    <div class="divide-y"><% empresas.forEach(e => { %><div class="p-4"><div class="flex items-center justify-between gap-3"><div class="font-bold text-[#0b3b73]"><%= e.nombre %></div><form method="post" action="/admin/empresas/<%= e.id %>/eliminar" onsubmit="return confirm('¿Eliminar esta empresa? Solo se podrá eliminar si no tiene servicios registrados.');"><button class="text-sm text-red-700 font-bold" type="submit"><i class="bi bi-trash"></i> Eliminar</button></form></div><% if (e.rfc) { %><div class="text-sm text-slate-500">RFC: <%= e.rfc %></div><% } %><div class="mt-2 flex flex-wrap gap-2"><% plantas.filter(p => p.empresa_id == e.id).forEach(p => { %><span class="entity-badge"><span class="entity-dot" aria-hidden="true"></span><span><%= p.nombre %></span><form method="post" action="/admin/plantas/<%= p.id %>/eliminar" onsubmit="return confirm('¿Eliminar esta planta o ubicación?');"><button class="entity-delete" type="submit" aria-label="Eliminar <%= p.nombre %>"><i class="bi bi-x"></i></button></form></span><% }) %></div></div><% }) %></div>
+  </section>
+  <section class="card overflow-hidden">
+    <div class="p-5 border-b flex items-center justify-between gap-3"><div><h2 class="font-bold text-lg text-[#0b3b73]">Servicios recientes</h2><p class="text-sm text-slate-500">Las fotografias se comparten en el grupo de WhatsApp de RECYIND.</p></div><a href="/servicios" class="text-sm font-semibold text-[#2fa36b]">Ver historial</a></div>
+    <div class="divide-y"><% if (!servicios.length) { %><div class="p-6 text-center text-slate-500">No hay servicios registrados.</div><% } %><% servicios.forEach(s => { %><div class="p-4 flex items-center justify-between gap-4"><div><a class="font-bold text-[#0b3b73] hover:underline" href="/servicios/<%= s.id %>"><%= s.folio %> · <%= s.empresa %></a><div class="text-sm text-slate-600"><%= s.cantidad_descripcion %></div><div class="text-xs text-slate-400"><%= formatDate(s.fecha_servicio) %></div></div><form method="post" action="/admin/servicios/<%= s.id %>/eliminar" onsubmit="return confirm('¿Eliminar este servicio de forma permanente?');"><button class="rounded-lg bg-red-50 text-red-700 px-3 py-2 text-sm font-bold" type="submit"><i class="bi bi-trash"></i> Eliminar</button></form></div><% }) %></div>
+  </section>
+</main>
+<script>
+  document.querySelectorAll('form[action*="/eliminar"]').forEach((form) => {
+    form.onsubmit = null;
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      Swal.fire({
+        icon: 'warning',
+        iconColor: '#2fa36b',
+        title: '¿Confirmar eliminación?',
+        text: 'Esta acción no se puede deshacer.',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#0b3b73',
+        cancelButtonColor: '#6ec7e8',
+      }).then((result) => {
+        if (result.isConfirmed) form.submit();
+      });
+    });
+  });
+
+  function submitEdit(action, values) {
+    const form = document.createElement('form');
+    form.method = 'post';
+    form.action = action;
+    Object.entries(values).forEach(([name, value]) => {
+      const input = document.createElement('input');
+      input.type = 'hidden';
+      input.name = name;
+      input.value = value;
+      form.appendChild(input);
+    });
+    document.body.appendChild(form);
+    form.submit();
+  }
+
+  async function editEntity(type, id, currentName, currentAddress = '') {
+    const label = type === 'empresa' ? 'empresa' : 'planta / ubicación';
+    const isPlant = type === 'planta';
+    const result = await Swal.fire({
+      icon: 'info',
+      iconColor: '#0b3b73',
+      title: `Editar ${label}`,
+      html: `<input id="swal-name" class="swal2-input" placeholder="Nombre" maxlength="150" value="${currentName.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;')}">${isPlant ? `<input id="swal-address" class="swal2-input" placeholder="Dirección" value="${currentAddress.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\"/g, '&quot;')}">` : ''}`,
+      focusConfirm: false,
+      showCancelButton: true,
+      confirmButtonText: 'Guardar cambios',
+      cancelButtonText: 'Cancelar',
+      confirmButtonColor: '#0b3b73',
+      cancelButtonColor: '#6ec7e8',
+      preConfirm: () => {
+        const name = document.getElementById('swal-name').value.trim();
+        if (!name) { Swal.showValidationMessage('Escribe un nombre válido.'); return false; }
+        return { nombre: name, direccion: isPlant ? document.getElementById('swal-address').value.trim() : '' };
+      },
+    });
+    if (result.isConfirmed) submitEdit(`/admin/${type === 'empresa' ? 'empresas' : 'plantas'}/${id}/editar`, result.value);
+  }
+
+  const plantAddresses = <%- JSON.stringify(Object.fromEntries(plantas.map(p => [p.id, p.direccion || '']))) %>;
+
+  document.querySelectorAll('form[action*="/admin/empresas/"][action*="/eliminar"]').forEach((form) => {
+    const id = form.action.match(/empresas\/(\d+)\/eliminar/)?.[1];
+    const name = form.closest('.flex')?.querySelector('.font-bold')?.textContent.trim();
+    if (id && name) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'text-sm text-[#0b3b73] font-bold';
+      button.innerHTML = '<i class="bi bi-pencil"></i> Editar';
+      button.addEventListener('click', () => editEntity('empresa', id, name));
+      form.parentElement.insertBefore(button, form);
+    }
+  });
+
+  document.querySelectorAll('form[action*="/admin/plantas/"][action*="/eliminar"]').forEach((form) => {
+    const id = form.action.match(/plantas\/(\d+)\/eliminar/)?.[1];
+    const name = form.previousElementSibling?.textContent.trim();
+    if (id && name) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'entity-edit';
+      button.innerHTML = '<i class="bi bi-pencil"></i>';
+      button.setAttribute('aria-label', `Editar ${name}`);
+      button.addEventListener('click', () => editEntity('planta', id, name, plantAddresses[id] || ''));
+      form.parentElement.insertBefore(button, form);
+    }
+  });
+</script>
+<%- include('partials/footer') %>
+
+
+
+
