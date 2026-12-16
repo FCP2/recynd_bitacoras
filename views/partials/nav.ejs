@@ -5,7 +5,8 @@
       <span class="text-[#6ec7e8]">BITÁCORA</span>
     </a>
     <div class="flex items-center gap-2 text-sm">
-      <% if (currentUser && currentUser.rol === 'admin') { %><a class="px-3 py-2 rounded-lg hover:bg-white/10" href="/admin"><i class="bi bi-gear"></i> <span class="hidden sm:inline">Admin</span></a><% } %>
+      <a class="px-3 py-2 rounded-lg hover:bg-white/10" href="/entregas/nuevo"><i class="bi bi-box-seam"></i> <span class="hidden sm:inline">Entrega</span></a>
+      <% if (currentUser && currentUser.rol === 'admin') { %><a class="px-3 py-2 rounded-lg hover:bg-white/10" href="/admin"><i class="bi bi-gear"></i> <span class="hidden sm:inline">Admin</span></a><a class="px-3 py-2 rounded-lg hover:bg-white/10" href="/admin/entregas"><i class="bi bi-clipboard-data"></i> <span class="hidden sm:inline">Reporte</span></a><% } %>
       <a class="px-3 py-2 rounded-lg hover:bg-white/10" href="/servicios"><i class="bi bi-clock-history"></i> <span class="hidden sm:inline">Historial</span></a>
       <a class="px-3 py-2 rounded-lg bg-[#2fa36b] font-semibold" href="/servicios/nuevo"><i class="bi bi-plus-circle"></i> Nuevo</a>
       <form method="post" action="/logout" class="inline"><button class="px-3 py-2 rounded-lg hover:bg-white/10" type="submit" title="Cerrar sesión"><i class="bi bi-box-arrow-right"></i><span class="hidden sm:inline ml-1">Salir</span></button></form>

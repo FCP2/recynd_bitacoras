@@ -106,6 +106,111 @@ router.post('/admin/servicios/:id/eliminar', requireAdmin, async (req, res, next
   } catch (err) { next(err); }
 });
 
+router.get('/entregas/nuevo', async (_req, res, next) => {
+  try {
+    const empresas = await pool.query('SELECT id, nombre FROM empresas WHERE activo=true ORDER BY nombre');
+    const plantas = await pool.query('SELECT id, empresa_id, nombre FROM plantas WHERE activo=true ORDER BY nombre');
+    res.render('entrega-form', { title: 'Entrega de material', empresas: empresas.rows, plantas: plantas.rows });
+  } catch (err) { next(err); }
+});
+
+router.post('/entregas', async (req, res, next) => {
+  const client = await pool.connect();
+  try {
+    const {
+      empresa_id, planta_id, material, cantidad, unidad, observaciones,
+      fecha_hora_ingreso, requiere_devolucion, nombre_receptor, firma_data_url,
+    } = req.body;
+    if (!empresa_id || !material?.trim() || !cantidad || Number(cantidad) <= 0 || !unidad ||
+        !nombre_receptor?.trim() || !firma_data_url?.trim()) {
+      return res.status(400).render('error', {
+        title: 'Faltan datos',
+        message: 'Completa empresa, material, cantidad, unidad, persona que recibe y firma.',
+      });
+    }
+    const firmaMatch = firma_data_url.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/);
+    if (!firmaMatch) return res.status(400).render('error', { title: 'Firma inválida', message: 'La firma no tiene un formato válido.' });
+    const firmaData = Buffer.from(firmaMatch[2], 'base64');
+    await client.query('BEGIN');
+    const inserted = await client.query(`
+      INSERT INTO entregas_material (
+        empresa_id, planta_id, material, cantidad, unidad, observaciones,
+        fecha_hora_ingreso, requiere_devolucion, nombre_receptor, firma_data,
+        firma_mime_type, usuario_registro
+      ) VALUES ($1,$2,$3,$4,$5,$6,COALESCE($7::timestamptz,NOW()),$8,$9,$10,$11,$12)
+      RETURNING id, fecha_hora_ingreso
+    `, [
+      empresa_id, planta_id || null, material.trim(), Number(cantidad), unidad,
+      observaciones?.trim() || null, fecha_hora_ingreso || null,
+      requiere_devolucion === 'true', nombre_receptor.trim(), firmaData,
+      firmaMatch[1], req.session.user.user,
+    ]);
+    const entrega = inserted.rows[0];
+    const folio = `ENT-${new Date(entrega.fecha_hora_ingreso).getFullYear()}-${String(entrega.id).padStart(6, '0')}`;
+    await client.query('UPDATE entregas_material SET folio=$1 WHERE id=$2', [folio, entrega.id]);
+    await client.query('COMMIT');
+    res.redirect(`/entregas/${entrega.id}?creado=1`);
+  } catch (err) {
+    await client.query('ROLLBACK');
+    next(err);
+  } finally { client.release(); }
+});
+
+router.get('/entregas/:id', async (req, res, next) => {
+  try {
+    const result = await pool.query(`
+      SELECT e.*, c.nombre AS empresa, p.nombre AS planta,
+             CASE WHEN e.firma_data IS NOT NULL
+               THEN 'data:' || COALESCE(e.firma_mime_type, 'image/png') || ';base64,' || encode(e.firma_data, 'base64')
+             END AS firma_src
+      FROM entregas_material e
+      JOIN empresas c ON c.id=e.empresa_id
+      LEFT JOIN plantas p ON p.id=e.planta_id
+      WHERE e.id=$1
+    `, [req.params.id]);
+    if (!result.rowCount) return res.status(404).render('error', { title: 'No encontrado', message: 'Entrega no encontrada.' });
+    res.render('entrega-detalle', { title: result.rows[0].folio || 'Entrega', entrega: result.rows[0], creado: req.query.creado === '1' });
+  } catch (err) { next(err); }
+});
+
+router.get('/admin/entregas', requireAdmin, async (req, res, next) => {
+  try {
+    const { empresa, estatus, desde, hasta } = req.query;
+    const where = ['1=1'];
+    const params = [];
+    if (empresa) { params.push(empresa); where.push(`e.empresa_id=$${params.length}`); }
+    if (estatus) { params.push(estatus); where.push(`e.estatus=$${params.length}`); }
+    if (desde) { params.push(desde); where.push(`e.fecha_hora_ingreso::date >= $${params.length}::date`); }
+    if (hasta) { params.push(hasta); where.push(`e.fecha_hora_ingreso::date <= $${params.length}::date`); }
+    const [entregas, empresas] = await Promise.all([
+      pool.query(`SELECT e.id, e.folio, e.material, e.cantidad, e.unidad, e.fecha_hora_ingreso,
+                         e.estatus, e.requiere_devolucion, e.nombre_receptor,
+                         c.nombre AS empresa, p.nombre AS planta
+                  FROM entregas_material e
+                  JOIN empresas c ON c.id=e.empresa_id
+                  LEFT JOIN plantas p ON p.id=e.planta_id
+                  WHERE ${where.join(' AND ')}
+                  ORDER BY e.fecha_hora_ingreso DESC LIMIT 500`, params),
+      pool.query('SELECT id, nombre FROM empresas WHERE activo=true ORDER BY nombre'),
+    ]);
+    res.render('admin-entregas', { title: 'Reporte de entregas', entregas: entregas.rows, empresas: empresas.rows, filtros: req.query, mensaje: req.query.mensaje || null, error: req.query.error || null });
+  } catch (err) { next(err); }
+});
+
+router.post('/admin/entregas/:id/devuelta', requireAdmin, async (req, res, next) => {
+  try {
+    const result = await pool.query("UPDATE entregas_material SET estatus='devuelto', fecha_hora_devolucion=NOW() WHERE id=$1 RETURNING id", [req.params.id]);
+    res.redirect(result.rowCount ? '/admin/entregas?mensaje=Entrega marcada como devuelta.' : '/admin/entregas?error=No se encontró la entrega.');
+  } catch (err) { next(err); }
+});
+
+router.post('/admin/entregas/:id/eliminar', requireAdmin, async (req, res, next) => {
+  try {
+    const result = await pool.query('DELETE FROM entregas_material WHERE id=$1 RETURNING id', [req.params.id]);
+    res.redirect(result.rowCount ? '/admin/entregas?mensaje=Entrega eliminada correctamente.' : '/admin/entregas?error=No se encontró la entrega.');
+  } catch (err) { next(err); }
+});
+
 router.get('/dashboard', async (req, res, next) => {
   try {
     const statsQ = await pool.query(`

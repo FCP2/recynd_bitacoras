@@ -1,0 +1,32 @@
+<%- include('partials/head') %>
+<%- include('partials/nav') %>
+<main class="max-w-3xl mx-auto p-4 md:p-6">
+  <div class="mb-5"><p class="text-sm font-semibold text-[#2fa36b] uppercase tracking-widest">Material y embalaje</p><h1 class="text-2xl font-extrabold text-[#0b3b73]">Registrar entrega</h1><p class="text-slate-600 mt-1">Registra el material que ingresa y la firma de quien lo recibe.</p></div>
+  <form id="entrega-form" action="/entregas" method="post" class="card p-4 md:p-6 space-y-5">
+    <div class="grid md:grid-cols-2 gap-4">
+      <label class="block"><span class="font-semibold">Empresa *</span><select class="input-base mt-1" id="entrega_empresa_id" name="empresa_id" required><option value="">Selecciona</option><% empresas.forEach(e => { %><option value="<%= e.id %>"><%= e.nombre %></option><% }) %></select></label>
+      <label class="block"><span class="font-semibold">Planta / ubicación</span><select class="input-base mt-1" id="entrega_planta_id" name="planta_id"><option value="">Sin planta / ubicación específica</option></select></label>
+    </div>
+    <div class="grid md:grid-cols-2 gap-4">
+      <label class="block"><span class="font-semibold">Material o embalaje *</span><input class="input-base mt-1" name="material" required maxlength="150" placeholder="Ej. Tarimas con material"></label>
+      <label class="block"><span class="font-semibold">Cantidad *</span><input class="input-base mt-1" type="number" name="cantidad" min="0.01" step="0.01" required></label>
+    </div>
+    <div class="grid md:grid-cols-2 gap-4">
+      <label class="block"><span class="font-semibold">Unidad *</span><select class="input-base mt-1" name="unidad" required><option value="tarimas">Tarimas</option><option value="piezas">Piezas</option><option value="cajas">Cajas</option><option value="sacos">Sacos</option><option value="otro">Otro</option></select></label>
+      <label class="block"><span class="font-semibold">Fecha y hora de ingreso *</span><input class="input-base mt-1" type="datetime-local" id="fecha_hora_ingreso" name="fecha_hora_ingreso" required></label>
+    </div>
+    <label class="inline-flex items-center gap-3"><input type="checkbox" name="requiere_devolucion" value="true" checked class="h-5 w-5"><span class="font-semibold">Requiere devolución</span></label>
+    <label class="block"><span class="font-semibold">Observaciones</span><textarea class="input-base mt-1" rows="3" name="observaciones" placeholder="Ej. Se regresan mañana"></textarea></label>
+    <label class="block"><span class="font-semibold">Nombre de quien recibe *</span><input class="input-base mt-1" name="nombre_receptor" required maxlength="150"></label>
+    <div>
+      <div class="flex justify-between items-center mb-2"><span class="font-semibold">Firma de conformidad *</span><button class="text-sm text-[#0b3b73] font-semibold" type="button" id="clear-entrega-signature"><i class="bi bi-eraser"></i> Borrar firma</button></div>
+      <div class="signature-wrap"><canvas id="entrega-signature-pad"></canvas></div>
+      <input type="hidden" id="entrega_firma_data_url" name="firma_data_url">
+    </div>
+    <button id="submit-entrega" type="submit" class="w-full btn-green rounded-xl py-4 font-extrabold text-lg shadow-lg"><i class="bi bi-box-arrow-in-down"></i> Registrar entrega</button>
+  </form>
+</main>
+<script>window.entregaPlantasInicial = <%- JSON.stringify(plantas) %>;</script>
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@5.0.4/dist/signature_pad.umd.min.js"></script>
+<script src="/js/entrega-form.js"></script>
+<%- include('partials/footer') %>
