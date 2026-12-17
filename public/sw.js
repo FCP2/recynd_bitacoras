@@ -1,7 +1,8 @@
-const CACHE_NAME = 'recyind-shell-v6';
+const CACHE_NAME = 'recyind-shell-v7';
 const SHELL = [
   '/css/app.css',
   '/js/servicio-form.js',
+  '/js/entrega-form.js',
   '/js/offline-queue.js',
   '/manifest.webmanifest',
   '/icons/icon-192.svg',

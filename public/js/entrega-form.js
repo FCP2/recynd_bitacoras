@@ -8,26 +8,23 @@
   const submitBtn = document.getElementById('submit-entrega');
   let isSubmitting = false;
   const initialPlants = Array.isArray(window.entregaPlantasInicial) ? window.entregaPlantasInicial : [];
-
   const resizeCanvas = () => {
     if (!canvas) return;
     const ratio = Math.max(window.devicePixelRatio || 1, 1);
     const rect = canvas.getBoundingClientRect();
     canvas.width = rect.width * ratio;
-    canvas.height = 220 * ratio;
+    canvas.height = rect.height * ratio;
     canvas.getContext('2d').scale(ratio, ratio);
-    window.entregaSignaturePad?.clear();
   };
 
   if (canvas && window.SignaturePad) {
+    resizeCanvas();
     window.entregaSignaturePad = new SignaturePad(canvas, {
       minWidth: 1,
       maxWidth: 2.5,
       penColor: '#0b3b73',
       backgroundColor: 'rgba(255,255,255,1)',
     });
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
     clearBtn?.addEventListener('click', () => window.entregaSignaturePad.clear());
   }
 

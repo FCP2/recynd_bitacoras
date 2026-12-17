@@ -27,6 +27,10 @@
     <div class="p-5 border-b flex items-center justify-between gap-3"><div><h2 class="font-bold text-lg text-[#0b3b73]">Servicios recientes</h2><p class="text-sm text-slate-500">Las fotografias se comparten en el grupo de WhatsApp de RECYIND.</p></div><a href="/servicios" class="text-sm font-semibold text-[#2fa36b]">Ver historial</a></div>
     <div class="divide-y"><% if (!servicios.length) { %><div class="p-6 text-center text-slate-500">No hay servicios registrados.</div><% } %><% servicios.forEach(s => { %><div class="p-4 flex items-center justify-between gap-4"><div><a class="font-bold text-[#0b3b73] hover:underline" href="/servicios/<%= s.id %>"><%= s.folio %> · <%= s.empresa %></a><div class="text-sm text-slate-600"><%= s.cantidad_descripcion %></div><div class="text-xs text-slate-400"><%= formatDate(s.fecha_servicio) %></div></div><form method="post" action="/admin/servicios/<%= s.id %>/eliminar" onsubmit="return confirm('¿Eliminar este servicio de forma permanente?');"><button class="rounded-lg bg-red-50 text-red-700 px-3 py-2 text-sm font-bold" type="submit"><i class="bi bi-trash"></i> Eliminar</button></form></div><% }) %></div>
   </section>
+  <section class="card p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div><h2 class="font-bold text-lg text-[#0b3b73]"><i class="bi bi-box-seam"></i> Entregas de material y embalaje</h2><p class="text-sm text-slate-600 mt-1">Consulta cantidades, firmas, fechas y devoluciones registradas.</p></div>
+    <a href="/admin/entregas" class="btn-primary rounded-xl px-4 py-3 font-bold whitespace-nowrap"><i class="bi bi-clipboard-data"></i> Ver reporte de entregas</a>
+  </section>
 </main>
 <script>
   document.querySelectorAll('form[action*="/eliminar"]').forEach((form) => {

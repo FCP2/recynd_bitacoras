@@ -20,7 +20,7 @@
     <label class="block"><span class="font-semibold">Nombre de quien recibe *</span><input class="input-base mt-1" name="nombre_receptor" required maxlength="150"></label>
     <div>
       <div class="flex justify-between items-center mb-2"><span class="font-semibold">Firma de conformidad *</span><button class="text-sm text-[#0b3b73] font-semibold" type="button" id="clear-entrega-signature"><i class="bi bi-eraser"></i> Borrar firma</button></div>
-      <div class="signature-wrap"><canvas id="entrega-signature-pad"></canvas></div>
+      <div class="signature-wrap"><canvas id="entrega-signature-pad" width="900" height="220" style="width:100%;height:220px;touch-action:none;display:block;"></canvas></div>
       <input type="hidden" id="entrega_firma_data_url" name="firma_data_url">
     </div>
     <button id="submit-entrega" type="submit" class="w-full btn-green rounded-xl py-4 font-extrabold text-lg shadow-lg"><i class="bi bi-box-arrow-in-down"></i> Registrar entrega</button>
@@ -28,5 +28,5 @@
 </main>
 <script>window.entregaPlantasInicial = <%- JSON.stringify(plantas) %>;</script>
 <script src="https://cdn.jsdelivr.net/npm/signature_pad@5.0.4/dist/signature_pad.umd.min.js"></script>
-<script src="/js/entrega-form.js"></script>
+<script src="/js/entrega-form.js?v=3"></script>
 <%- include('partials/footer') %>

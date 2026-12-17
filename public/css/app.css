@@ -65,7 +65,7 @@ body {
 }
 .entity-edit:hover { color: #2fa36b; }
 .signature-wrap { border:2px dashed #9fc7dd; border-radius:1rem; background:#fff; overflow:hidden; }
-#signature-pad { width:100%; height:220px; touch-action:none; display:block; }
+#signature-pad, #entrega-signature-pad { width:100%; height:220px; touch-action:none; display:block; }
 @media print {
   nav, .no-print { display:none !important; }
   body { background:#fff; }

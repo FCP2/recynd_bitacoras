@@ -7,4 +7,24 @@
   <form class="card p-4 grid md:grid-cols-4 gap-3" method="get"><select class="input-base" name="empresa"><option value="">Todas las empresas</option><% empresas.forEach(e => { %><option value="<%= e.id %>" <%= filtros.empresa == e.id ? 'selected' : '' %>><%= e.nombre %></option><% }) %></select><select class="input-base" name="estatus"><option value="">Todos los estatus</option><option value="pendiente" <%= filtros.estatus === 'pendiente' ? 'selected' : '' %>>Pendientes</option><option value="devuelto" <%= filtros.estatus === 'devuelto' ? 'selected' : '' %>>Devueltos</option></select><input class="input-base" type="date" name="desde" value="<%= filtros.desde || '' %>"><input class="input-base" type="date" name="hasta" value="<%= filtros.hasta || '' %>"><button class="md:col-span-4 btn-primary rounded-xl py-3 font-bold" type="submit"><i class="bi bi-funnel"></i> Filtrar reporte</button></form>
   <section class="card overflow-hidden"><div class="divide-y"><% if (!entregas.length) { %><div class="p-8 text-center text-slate-500">No hay entregas registradas.</div><% } %><% entregas.forEach(e => { %><div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4"><div><a class="font-bold text-[#0b3b73] hover:underline" href="/entregas/<%= e.id %>"><%= e.folio %> · <%= e.empresa %></a><div class="text-sm text-slate-700"><%= e.material %> · <%= e.cantidad %> <%= e.unidad %></div><div class="text-xs text-slate-400"><%= formatDate(e.fecha_hora_ingreso) %> · <%= e.nombre_receptor %></div><div class="text-sm mt-1 <%= e.estatus === 'devuelto' ? 'text-green-700' : 'text-amber-700' %>"><%= e.estatus === 'devuelto' ? 'Devuelto' : 'Pendiente de devolución' %></div></div><div class="flex items-center gap-2"><% if (e.estatus !== 'devuelto' && e.requiere_devolucion) { %><form method="post" action="/admin/entregas/<%= e.id %>/devuelta" onsubmit="return confirm('¿Marcar como devuelta?');"><button class="btn-green rounded-lg px-3 py-2 text-sm font-bold" type="submit"><i class="bi bi-check2-circle"></i> Marcar devuelta</button></form><% } %><form method="post" action="/admin/entregas/<%= e.id %>/eliminar" onsubmit="return confirm('¿Eliminar esta entrega?');"><button class="rounded-lg bg-red-50 text-red-700 px-3 py-2 text-sm font-bold" type="submit"><i class="bi bi-trash"></i></button></form></div></div><% }) %></div></section>
 </main>
+<script>
+  document.querySelectorAll('form[action*="/admin/entregas/"]').forEach((form) => {
+    form.onsubmit = null;
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const deleting = form.action.includes('/eliminar');
+      Swal.fire({
+        icon: deleting ? 'warning' : 'question',
+        iconColor: deleting ? '#b91c1c' : '#2fa36b',
+        title: deleting ? '¿Eliminar entrega?' : '¿Marcar como devuelta?',
+        text: deleting ? 'Esta acción no se puede deshacer.' : 'Se registrará la fecha y hora de devolución.',
+        showCancelButton: true,
+        confirmButtonText: deleting ? 'Sí, eliminar' : 'Sí, marcar devuelta',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: deleting ? '#b91c1c' : '#0b3b73',
+        cancelButtonColor: '#6ec7e8',
+      }).then((result) => { if (result.isConfirmed) form.submit(); });
+    });
+  });
+</script>
 <%- include('partials/footer') %>
